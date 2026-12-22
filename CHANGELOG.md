@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1
+- Sửa luồng tài khoản kỹ thuật viên: đổi endpoint liệt kê khách từ
+  `v2/operationAes256/getpage` + `terminaluserinfo` sang `v2/operation/...`.
+  Route `operationAes256/*` trả 404 "no permission" với `sign` tự sinh;
+  route `operation/*` nhận đúng `sign` → đã kiểm live (getpage=200, liệt kê
+  đủ 8 khách). Trước bản này, chọn khách trong luồng kỹ thuật viên luôn lỗi.
+
 ## 0.3.0
 - **Hỗ trợ tài khoản kỹ thuật viên (`service.cloudinverter.net`):** chỉ cần
   nhập `MemberID` + `Password` tài khoản kỹ thuật viên → tự liệt kê toàn bộ

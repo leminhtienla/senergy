@@ -7,7 +7,7 @@ Hỗ trợ cả hai loại tài khoản mà không cần bắt 'sign' thủ côn
    - InverterDetailInfoNewone -> đọc dữ liệu realtime
 2. Tài khoản kỹ thuật viên (service.cloudinverter.net):
    - v2/operation/login -> xác thực kỹ thuật viên
-   - v2/operationAes256/getpage + terminaluserinfo -> liệt kê khách hàng
+   - v2/operation/getpage + terminaluserinfo -> liệt kê khách hàng
    - getEncryptPWD + UserLogin -> đăng nhập vào tài khoản khách đã chọn
    - GroupList + GroupDetailList -> liệt kê biến tần của khách
    - InverterDetailInfoNewone -> đọc dữ liệu realtime
@@ -146,7 +146,7 @@ class SenergyCloudApi:
             "InstallDate": "",
         }
         pages_raw = await self._post_raw(
-            f"{SERVICE_V2_URL}/operationAes256/getpage", page_params, auth=False
+            f"{SERVICE_V2_URL}/operation/getpage", page_params, auth=False
         )
         try:
             total_pages = max(1, int(pages_raw))
@@ -172,7 +172,7 @@ class SenergyCloudApi:
                 "InstallDate": "",
             }
             items = await self._post_raw(
-                f"{SERVICE_V2_URL}/operationAes256/terminaluserinfo",
+                f"{SERVICE_V2_URL}/operation/terminaluserinfo",
                 params,
                 auth=False,
             )

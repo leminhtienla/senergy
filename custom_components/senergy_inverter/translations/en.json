@@ -50,8 +50,8 @@
   "selector": {
     "account_type": {
       "options": {
-        "member": "Tài khoản thành viên (chủ nhà - www.cloudinverter.net)",
-        "technician": "Tài khoản kỹ thuật viên (service.cloudinverter.net)"
+        "member": "Member account (home owner)",
+        "technician": "Technician account"
       }
     }
   },

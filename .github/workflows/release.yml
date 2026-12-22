@@ -1,0 +1,34 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    name: Đóng gói & đính kèm zip vào release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Đồng bộ version trong manifest.json với tag
+        run: |
+          tag="${{ github.event.release.tag_name }}"
+          ver="${tag#v}"
+          cd custom_components/senergy_inverter
+          jq --arg v "$ver" '.version = $v' manifest.json > manifest.tmp
+          mv manifest.tmp manifest.json
+          cat manifest.json
+
+      - name: Đóng gói (nội dung BÊN TRONG senergy_inverter/, không kèm thư mục cha)
+        run: |
+          cd custom_components/senergy_inverter
+          zip -r senergy_inverter.zip . -x '*.pyc' -x '__pycache__/*'
+
+      - name: Đính kèm zip vào release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: custom_components/senergy_inverter/senergy_inverter.zip

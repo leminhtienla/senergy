@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.2
+- Thêm bước **Cấu hình lại** (reconfigure) vào config flow: đổi mật khẩu,
+  `login_sign`, `data_sign` hoặc tên thiết bị mà không phải xoá và thêm
+  lại integration. MemberID và GoodsID giữ nguyên (unique_id không đổi).
+- Sửa `documentation` và `issue_tracker` trong `manifest.json` trỏ về
+  `github.com/leminhtienla/senergy`; thêm `codeowners`.
+- Thêm GitHub Actions: `validate.yml` (hassfest + HACS action),
+  `release.yml` (tự đóng zip nội dung component và đính kèm vào release).
+  HACS vẫn cài từ mã nguồn của tag; zip chỉ là bản tải tay bổ sung.
+- Không đổi sensor: số lượng vẫn 69 (27 tắt mặc định), map pin giữ nguyên
+  (`toPbat`=công suất sạc W, `fromPbat`=công suất xả W; đã đối chiếu thêm
+  nhiều mẫu V×I khớp gần tuyệt đối).
+
 ## 0.2.1
 - Sửa sai công suất sạc/xả pin: `batChrg` / `batDischrg` là điện năng
   sạc/xả HÔM NAY (kWh), không phải công suất (W). Trước đây hai sensor

@@ -12,6 +12,16 @@
           "data_sign": "Sign của InverterDetailInfoNewone",
           "device_name": "Tên thiết bị hiển thị trong HA"
         }
+      },
+      "reconfigure": {
+        "title": "Cấu hình lại Senergy Cloud Inverter",
+        "description": "Cập nhật mật khẩu và các giá trị 'sign' mà không phải xoá và thêm lại.\nMemberID: {member_id} · GoodsID: {goods_id} (giữ nguyên).\nNếu đổi mật khẩu tài khoản thì phải bắt lại cả login_sign; đổi GoodsID thì phải thêm một integration mới.",
+        "data": {
+          "password": "Mật khẩu",
+          "login_sign": "Sign của UserLogin_v1",
+          "data_sign": "Sign của InverterDetailInfoNewone",
+          "device_name": "Tên thiết bị hiển thị trong HA"
+        }
       }
     },
     "error": {
@@ -21,7 +31,8 @@
       "unknown": "Lỗi không xác định"
     },
     "abort": {
-      "already_configured": "Thiết bị này đã được cấu hình"
+      "already_configured": "Thiết bị này đã được cấu hình",
+      "reconfigure_successful": "Đã cập nhật cấu hình thành công"
     }
   }
 }

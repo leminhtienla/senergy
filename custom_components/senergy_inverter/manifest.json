@@ -1,12 +1,12 @@
 {
   "domain": "senergy_inverter",
   "name": "Senergy Cloud Inverter",
-  "codeowners": [],
+  "codeowners": ["@leminhtienla"],
   "config_flow": true,
-  "documentation": "https://github.com/yourusername/senergy_inverter",
+  "documentation": "https://github.com/leminhtienla/senergy",
   "integration_type": "hub",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/yourusername/senergy_inverter/issues",
+  "issue_tracker": "https://github.com/leminhtienla/senergy/issues",
   "requirements": [],
-  "version": "0.2.1"
+  "version": "0.2.2"
 }

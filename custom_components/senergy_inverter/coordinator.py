@@ -1,8 +1,8 @@
 """DataUpdateCoordinator cho Senergy Cloud Inverter."""
 from __future__ import annotations
 
-import logging
 from datetime import timedelta
+import logging
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -22,11 +22,11 @@ class SenergyDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         hass: HomeAssistant,
         api: SenergyCloudApi,
         goods_id: str,
-        data_sign: str,
+        data_sign: str | None = None,
     ) -> None:
         self.api = api
         self.goods_id = goods_id
-        self.data_sign = data_sign
+        self.data_sign = data_sign or None
         super().__init__(
             hass,
             _LOGGER,
@@ -40,4 +40,6 @@ class SenergyDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self.goods_id, self.data_sign
             )
         except SenergyApiError as err:
-            raise UpdateFailed(f"Lỗi lấy dữ liệu biến tần {self.goods_id}: {err}") from err
+            raise UpdateFailed(
+                f"Lỗi lấy dữ liệu biến tần {self.goods_id}: {err}"
+            ) from err

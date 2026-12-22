@@ -3,36 +3,56 @@
     "step": {
       "user": {
         "title": "Kết nối Senergy Cloud Inverter",
-        "description": "Nhập thông tin tài khoản cloudinverter.net và các giá trị 'sign' bắt được từ DevTools (F12 > Network > lọc 'Inverterapi').",
+        "description": "Chọn loại tài khoản và nhập tên đăng nhập + mật khẩu cloudinverter.net. Integration tự sinh tham số 'sign' và tự liệt kê biến tần, không cần bắt gói tin bằng DevTools.",
         "data": {
+          "account_type": "Loại tài khoản",
           "member_id": "Tên đăng nhập (MemberID)",
-          "password": "Mật khẩu",
-          "login_sign": "Sign của UserLogin_v1",
-          "goods_id": "GoodsID của biến tần (vd: 2616-85081020PH)",
-          "data_sign": "Sign của InverterDetailInfoNewone",
-          "device_name": "Tên thiết bị hiển thị trong HA"
+          "password": "Mật khẩu"
+        }
+      },
+      "select_customer": {
+        "title": "Chọn khách hàng (tài khoản kỹ thuật viên)",
+        "description": "Tài khoản kỹ thuật viên: {member_id} (tìm thấy {count} khách hàng). Chọn khách hàng có biến tần bạn muốn theo dõi.",
+        "data": {
+          "customer_member_id": "Khách hàng"
+        }
+      },
+      "select_inverter": {
+        "title": "Chọn biến tần",
+        "description": "Tài khoản: {owner_id} (tìm thấy {count} biến tần). Chọn 1 biến tần để thêm vào Home Assistant; để trống tên thiết bị sẽ tự lấy tên trạm/biến tần.",
+        "data": {
+          "goods_id": "Biến tần (GoodsID)",
+          "device_name": "Tên thiết bị hiển thị trong HA (tùy chọn)"
         }
       },
       "reconfigure": {
         "title": "Cấu hình lại Senergy Cloud Inverter",
-        "description": "Cập nhật mật khẩu và các giá trị 'sign' mà không phải xoá và thêm lại.\nMemberID: {member_id} · GoodsID: {goods_id} (giữ nguyên).\nNếu đổi mật khẩu tài khoản thì phải bắt lại cả login_sign; đổi GoodsID thì phải thêm một integration mới.",
+        "description": "Cập nhật mật khẩu hoặc tên thiết bị mà không phải xoá và thêm lại.\nMemberID: {member_id} · GoodsID: {goods_id} (giữ nguyên).\nTham số 'sign' được tự động sinh lại theo mật khẩu mới.",
         "data": {
           "password": "Mật khẩu",
-          "login_sign": "Sign của UserLogin_v1",
-          "data_sign": "Sign của InverterDetailInfoNewone",
           "device_name": "Tên thiết bị hiển thị trong HA"
         }
       }
     },
     "error": {
-      "invalid_auth": "Đăng nhập thất bại, kiểm tra lại MemberID/Password/login_sign",
-      "cannot_fetch_data": "Không lấy được dữ liệu, kiểm tra lại GoodsID/data_sign",
+      "invalid_auth": "Đăng nhập thất bại, kiểm tra lại loại tài khoản / MemberID / mật khẩu",
+      "cannot_fetch_data": "Không lấy được dữ liệu realtime từ biến tần đã chọn",
       "cannot_connect": "Không kết nối được tới cloudinverter.net",
+      "no_customers": "Tài khoản kỹ thuật viên này không có khách hàng nào",
+      "no_inverters": "Không tìm thấy biến tần nào trong tài khoản đã chọn",
       "unknown": "Lỗi không xác định"
     },
     "abort": {
-      "already_configured": "Thiết bị này đã được cấu hình",
+      "already_configured": "Biến tần này đã được cấu hình",
       "reconfigure_successful": "Đã cập nhật cấu hình thành công"
+    }
+  },
+  "selector": {
+    "account_type": {
+      "options": {
+        "member": "Tài khoản thành viên (chủ nhà - www.cloudinverter.net)",
+        "technician": "Tài khoản kỹ thuật viên (service.cloudinverter.net)"
+      }
     }
   }
 }

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.0
+- **Hỗ trợ tài khoản kỹ thuật viên (`service.cloudinverter.net`):** chỉ cần
+  nhập `MemberID` + `Password` tài khoản kỹ thuật viên → tự liệt kê toàn bộ
+  khách hàng (`getpage` + `terminaluserinfo`) → chọn khách → tự liệt kê biến
+  tần (`getEncryptPWD` + `UserLogin` + `GroupList` + `GroupDetailList`) → tạo
+  entry cho từng biến tần (1 entry = 1 biến tần). Nếu khách đổi mật khẩu,
+  integration tự lấy lại phiên khách mới khi đăng nhập lại.
+- **Tự sinh tham số `sign` (AES-256-CBC):** bỏ hoàn toàn bước mở DevTools/F12
+  bắt `login_sign` và `data_sign` cho cả tài khoản thành viên lẫn kỹ thuật viên.
+- **Tự liệt kê biến tần cho tài khoản thành viên:** nhập `MemberID` + `Password`
+  → chọn biến tần từ danh sách, không cần gõ tay `GoodsID`.
+- **Cấu hình lại (reconfigure) đơn giản hơn:** chỉ cần nhập mật khẩu mới và tên
+  thiết bị; `sign` tự sinh lại.
+- **Tương thích ngược với v0.2.x:** các entry đã cài trước đó tiếp tục chạy bình
+  thường, không đổi `unique_id` hay lịch sử sensor.
+- Không đổi sensor: số lượng vẫn 69 (27 tắt mặc định).
+
 ## 0.2.2
 - Thêm bước **Cấu hình lại** (reconfigure) vào config flow: đổi mật khẩu,
   `login_sign`, `data_sign` hoặc tên thiết bị mà không phải xoá và thêm

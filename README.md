@@ -1,58 +1,34 @@
 # Senergy Cloud Inverter – Custom Component cho Home Assistant
 
 Integration này đọc dữ liệu realtime từ biến tần Senergy thông qua cổng
-`cloudinverter.net` (Senergytec) và hiển thị dưới dạng sensor trong Home
+`cloudinverter.net` (Senergytec) và hiển thị dưới dạng 69 sensor trong Home
 Assistant: công suất AC, sản lượng hôm nay/tổng, điện áp/tần số lưới,
-công suất tải, pin (SOC, sạc/xả), EPS, nhiệt độ, tỷ lệ tự dùng...
+công suất tải, pin (SOC, SOH, công suất & điện năng sạc/xả), EPS, nhiệt độ,
+tỷ lệ tự dùng, phiên bản firmware...
 
-## Vì sao cần "sign"?
+## Tính năng chính (từ v0.3.0)
 
-Cổng cloudinverter.net bắt buộc mỗi request phải kèm tham số `sign`
-được mã hoá phía JavaScript của web app bằng key không public. Không
-có cách nào server/HA tự sinh được `sign` này.
-
-Tin vui: qua phân tích, `sign` **không đổi theo thời gian**, chỉ phụ
-thuộc vào giá trị tham số gửi đi. Nghĩa là:
-
-- `sign` của đăng nhập (`UserLogin_v1`) chỉ phụ thuộc `MemberID` + `Password` → bắt 1 lần, dùng mãi (trừ khi bạn đổi mật khẩu).
-- `sign` của lấy dữ liệu (`InverterDetailInfoNewone`) chỉ phụ thuộc `GoodsID` + `MemberAutoID` của bạn → bắt 1 lần, dùng mãi.
-
-=> Bạn chỉ cần bắt gói tin **1 lần duy nhất**, sau đó HA tự động đăng
-nhập lại lấy token mới mỗi khi token cũ hết hạn (dùng lại `login_sign`
-đã lưu), không cần tương tác gì thêm.
-
-## Cách lấy `login_sign` và `data_sign`
-
-1. Mở https://www.cloudinverter.net trên Chrome/Edge, bấm **F12** để mở
-   DevTools, chuyển sang tab **Network**, gõ `Inverterapi` vào ô lọc.
-2. Đăng nhập vào tài khoản của bạn như bình thường.
-3. Trong danh sách request, click vào `UserLogin_v1` → tab **Payload**
-   (hoặc **Request**), copy giá trị của trường `"sign"` → đây là
-   **login_sign**.
-4. Vào trang chi tiết 1 biến tần bất kỳ (để nó tự gọi API lấy dữ liệu).
-   Click vào request `InverterDetailInfoNewone` → copy giá trị `"sign"`
-   → đây là **data_sign**. Đồng thời ghi lại `GoodsID` trong payload đó
-   (vd: `2616-85081020PH`) — chính là mã biến tần cần cấu hình.
-
-> Nếu bạn có nhiều biến tần, mỗi biến tần có `GoodsID` khác nhau nên
-> `data_sign` cũng khác nhau — lặp lại bước 4 cho từng biến tần, và
-> thêm integration này nhiều lần (mỗi lần 1 biến tần).
+- **Hỗ trợ cả 2 loại tài khoản:**
+  - **Tài khoản thành viên** (`www.cloudinverter.net`): nhập `MemberID` + `Password` → chọn biến tần từ danh sách.
+  - **Tài khoản kỹ thuật viên** (`service.cloudinverter.net`): nhập `MemberID` + `Password` kỹ thuật viên → chọn khách hàng → chọn biến tần của khách (mỗi biến tần là 1 entry riêng trong HA).
+- **Tự sinh tham số `sign`:** không cần mở DevTools/F12 bắt `login_sign` hay `data_sign`.
+- **Tự đăng nhập lại** khi token hết hạn; có bước **Cấu hình lại** (Reconfigure) để đổi mật khẩu mà không mất lịch sử sensor.
+- **Tương thích ngược** với các entry đã cấu hình từ bản v0.2.x.
 
 ## Cài đặt qua HACS
 
 1. HACS → Integrations → menu 3 chấm → **Custom repositories** → thêm
-   URL repo này, loại **Integration**.
-2. Tìm "Senergy Cloud Inverter" → Install → khởi động lại HA.
-3. Settings → Devices & Services → **Add integration** → tìm "Senergy
-   Cloud Inverter" → điền: MemberID, Password, login_sign, GoodsID,
-   data_sign, tên thiết bị.
+   URL `https://github.com/leminhtienla/senergy`, loại **Integration**.
+2. Tìm **Senergy Cloud Inverter** → Download → **khởi động lại Home Assistant hoàn toàn**.
+3. Settings → Devices & Services → **Add integration** → tìm **Senergy Cloud Inverter**:
+   - Chọn loại tài khoản (**Thành viên** hoặc **Kỹ thuật viên**), nhập `MemberID` và `Mật khẩu`.
+   - Nếu là kỹ thuật viên: chọn khách hàng trong danh sách.
+   - Chọn biến tần muốn theo dõi và đặt tên hiển thị (để trống sẽ lấy tên trạm/biến tần).
 
-## Giới hạn hiện tại
+> Nếu muốn theo dõi nhiều biến tần, bấm **Add integration** thêm lần nữa cho từng biến tần.
 
-- Nếu Senergytec thay đổi thuật toán ký (`sign`) hoặc bạn đổi mật khẩu,
-  bạn cần bắt lại `login_sign`/`data_sign` theo hướng dẫn trên và sửa
-  lại trong **Settings → Devices & Services → Senergy → Configure**
-  (có thể cần thêm bước reconfigure vào config_flow nếu muốn sửa qua UI;
-  hiện tại đơn giản nhất là xoá và thêm lại integration).
-- Chu kỳ polling mặc định 60 giây, chỉnh trong `const.py`
-  (`DEFAULT_SCAN_INTERVAL`).
+## Cấu hình lại & chu kỳ cập nhật
+
+- Đổi mật khẩu hoặc đổi tên thiết bị: **Settings → Devices & Services → Senergy Cloud Inverter → menu 3 chấm → Cấu hình lại (Reconfigure)**.
+- Chu kỳ polling mặc định 60 giây (`DEFAULT_SCAN_INTERVAL` trong `const.py`).
+- 27 sensor chẩn đoán/ít dùng được tắt mặc định; có thể bật từng sensor trong trang thiết bị của HA mà không cần sửa code.

@@ -10,7 +10,7 @@ tỷ lệ tự dùng, phiên bản firmware...
 
 - **Hỗ trợ cả 2 loại tài khoản:**
   - **Tài khoản thành viên** (`www.cloudinverter.net`): nhập `MemberID` + `Password` → chọn biến tần từ danh sách.
-  - **Tài khoản kỹ thuật viên** (`service.cloudinverter.net`): nhập `MemberID` + `Password` kỹ thuật viên → chọn khách hàng → chọn biến tần của khách (mỗi biến tần là 1 entry riêng trong HA).
+  - **Tài khoản kỹ thuật viên** (`service.cloudinverter.net`): nhập `MemberID` + `Password` kỹ thuật viên **một lần**, sau đó thêm biến tần của từng khách hàng bất kỳ lúc nào.
 - **Tự sinh tham số `sign`:** không cần mở DevTools/F12 bắt `login_sign` hay `data_sign`.
 - **Tự đăng nhập lại** khi token hết hạn; có bước **Cấu hình lại** (Reconfigure) để đổi mật khẩu mà không mất lịch sử sensor.
 - **Tương thích ngược** với các entry đã cấu hình từ bản v0.2.x.
@@ -22,10 +22,34 @@ tỷ lệ tự dùng, phiên bản firmware...
 2. Tìm **Senergy Cloud Inverter** → Download → **khởi động lại Home Assistant hoàn toàn**.
 3. Settings → Devices & Services → **Add integration** → tìm **Senergy Cloud Inverter**:
    - Chọn loại tài khoản (**Thành viên** hoặc **Kỹ thuật viên**), nhập `MemberID` và `Mật khẩu`.
-   - Nếu là kỹ thuật viên: chọn khách hàng trong danh sách.
-   - Chọn biến tần muốn theo dõi và đặt tên hiển thị (để trống sẽ lấy tên trạm/biến tần).
+   - Thành viên: chọn biến tần muốn theo dõi và đặt tên hiển thị (để trống sẽ lấy tên trên cloud).
+   - Kỹ thuật viên: tài khoản được lưu ngay. Mở trang **Senergy Cloud Inverter**, ở dòng tài khoản bấm **Thêm biến tần** → chọn khách hàng → chọn biến tần. Lặp lại cho từng thiết bị.
 
-> Nếu muốn theo dõi nhiều biến tần, bấm **Add integration** thêm lần nữa cho từng biến tần.
+> Tài khoản thành viên có nhiều biến tần: bấm **Add integration** thêm lần nữa cho từng biến tần.
+
+## Xuất lịch sử 7 ngày (từ v0.4.0)
+
+Vào **Developer Tools → Actions**, chọn **Senergy Cloud Inverter: Xuất lịch sử**,
+hoặc gọi trong script/automation:
+
+```yaml
+action: senergy_inverter.export_history
+data:
+  device_id: <chọn biến tần trong giao diện>
+  start_date: "2026-01-01"   # bỏ trống: lùi 6 ngày so với ngày cuối
+  end_date: "2026-01-07"     # bỏ trống: hôm nay
+response_variable: lich_su
+```
+
+- File CSV (UTF-8, dấu phẩy) nằm trong `/config/senergy_export/`, mỗi dòng 1 phút,
+  mỗi thông số một cột số: công suất PV/tải/lưới/pin, điện áp và dòng từng chuỗi PV
+  và từng pha, tần số, nhiệt độ, SOC, SOH, các bộ đếm kWh ngày và lũy kế.
+- File `.json` cùng tên mô tả ý nghĩa, đơn vị từng cột; đưa cả hai file cho công cụ
+  phân tích (AI, Python, Excel). Gọi lại cùng khoảng ngày sẽ ghi đè file cũ.
+- Lần gọi 7 ngày có thể mất 1–2 phút vì máy chủ phải tạo dữ liệu.
+- Tối đa 7 ngày mỗi lần; máy chủ chỉ trả từng ngày nên integration gọi lần lượt.
+- Các số `*_kwh` trong phản hồi là ước tính cộng dồn từ công suất từng phút, có thể
+  lệch với công tơ của biến tần.
 
 ## Cấu hình lại & chu kỳ cập nhật
 

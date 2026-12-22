@@ -3,18 +3,11 @@
     "step": {
       "user": {
         "title": "Kết nối Senergy Cloud Inverter",
-        "description": "Chọn loại tài khoản và nhập tên đăng nhập + mật khẩu cloudinverter.net. Integration tự sinh tham số 'sign' và tự liệt kê biến tần, không cần bắt gói tin bằng DevTools.",
+        "description": "Chọn loại tài khoản và nhập tên đăng nhập + mật khẩu cloudinverter.net. Integration tự sinh tham số 'sign' và tự liệt kê biến tần, không cần bắt gói tin bằng DevTools. Tài khoản kỹ thuật viên chỉ nhập một lần, sau đó thêm biến tần bằng nút Thêm biến tần.",
         "data": {
           "account_type": "Loại tài khoản",
           "member_id": "Tên đăng nhập (MemberID)",
           "password": "Mật khẩu"
-        }
-      },
-      "select_customer": {
-        "title": "Chọn khách hàng (tài khoản kỹ thuật viên)",
-        "description": "Tài khoản kỹ thuật viên: {member_id} (tìm thấy {count} khách hàng). Chọn khách hàng có biến tần bạn muốn theo dõi.",
-        "data": {
-          "customer_member_id": "Khách hàng"
         }
       },
       "select_inverter": {
@@ -32,19 +25,26 @@
           "password": "Mật khẩu",
           "device_name": "Tên thiết bị hiển thị trong HA"
         }
+      },
+      "reconfigure_account": {
+        "title": "Đổi mật khẩu kỹ thuật viên",
+        "description": "Tài khoản: {member_id}. Mật khẩu mới áp dụng cho mọi biến tần bên dưới.",
+        "data": {
+          "password": "Mật khẩu"
+        }
       }
     },
     "error": {
       "invalid_auth": "Đăng nhập thất bại, kiểm tra lại loại tài khoản / MemberID / mật khẩu",
       "cannot_fetch_data": "Không lấy được dữ liệu realtime từ biến tần đã chọn",
       "cannot_connect": "Không kết nối được tới cloudinverter.net",
-      "no_customers": "Tài khoản kỹ thuật viên này không có khách hàng nào",
       "no_inverters": "Không tìm thấy biến tần nào trong tài khoản đã chọn",
       "unknown": "Lỗi không xác định"
     },
     "abort": {
-      "already_configured": "Biến tần này đã được cấu hình",
-      "reconfigure_successful": "Đã cập nhật cấu hình thành công"
+      "already_configured": "Tài khoản hoặc biến tần này đã được cấu hình",
+      "reconfigure_successful": "Đã cập nhật cấu hình thành công",
+      "reauth_successful": "Đã đăng nhập lại thành công"
     }
   },
   "selector": {
@@ -52,6 +52,67 @@
       "options": {
         "member": "Tài khoản thành viên (chủ nhà - www.cloudinverter.net)",
         "technician": "Tài khoản kỹ thuật viên (service.cloudinverter.net)"
+      }
+    }
+  },
+  "services": {
+    "export_history": {
+      "name": "Xuất lịch sử",
+      "description": "Lấy lịch sử từng phút với đủ thông số (tối đa 7 ngày, có thể mất 1–2 phút), gộp thành một file CSV kèm file JSON mô tả cột trong thư mục senergy_export của cấu hình Home Assistant.",
+      "fields": {
+        "device_id": {
+          "name": "Biến tần",
+          "description": "Biến tần Senergy cần lấy lịch sử."
+        },
+        "start_date": {
+          "name": "Từ ngày",
+          "description": "Ngày đầu. Bỏ trống: lùi 6 ngày so với ngày cuối."
+        },
+        "end_date": {
+          "name": "Đến ngày",
+          "description": "Ngày cuối, tính cả ngày này. Bỏ trống: hôm nay."
+        },
+        "include_data": {
+          "name": "Trả kèm dữ liệu",
+          "description": "Trả luôn các dòng dữ liệu trong phản hồi (khoảng 1440 dòng mỗi ngày) để dùng trong script."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "inverter": {
+      "entry_type": "Biến tần",
+      "initiate_flow": {
+        "user": "Thêm biến tần"
+      },
+      "step": {
+        "user": {
+          "title": "Chọn khách hàng",
+          "description": "Tìm thấy {count} khách hàng trong tài khoản kỹ thuật viên.",
+          "data": {
+            "customer_member_id": "Khách hàng"
+          }
+        },
+        "select_inverter": {
+          "title": "Chọn biến tần",
+          "description": "Khách hàng: {owner_id} (tìm thấy {count} biến tần). Để trống tên thì lấy tên trên cloud.",
+          "data": {
+            "goods_id": "Biến tần (GoodsID)",
+            "device_name": "Tên hiển thị trong HA (tùy chọn)"
+          }
+        }
+      },
+      "error": {
+        "customer_login_failed": "Không mở được phiên dữ liệu của khách hàng này",
+        "cannot_connect": "Không kết nối được tới cloudinverter.net",
+        "cannot_fetch_data": "Không lấy được dữ liệu realtime từ biến tần đã chọn",
+        "no_inverters": "Khách hàng này không có biến tần nào"
+      },
+      "abort": {
+        "already_configured": "Biến tần này đã được thêm vào Home Assistant",
+        "invalid_auth": "Tài khoản kỹ thuật viên không đăng nhập được. Dùng Cấu hình lại để nhập mật khẩu mới.",
+        "cannot_connect": "Không kết nối được tới cloudinverter.net",
+        "no_customers": "Tài khoản kỹ thuật viên này không có khách hàng nào"
       }
     }
   }

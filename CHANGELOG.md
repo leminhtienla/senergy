@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.0
+- **Tài khoản kỹ thuật viên chỉ nhập một lần:** entry nay chỉ giữ tài khoản;
+  thêm từng biến tần bất kỳ lúc nào bằng nút **Thêm biến tần** (config subentry),
+  không phải nhập lại mật khẩu. Đổi mật khẩu một chỗ áp dụng cho mọi biến tần.
+  Một khách hàng lỗi không làm hỏng các khách hàng khác.
+- Entry đã tạo từ các bản trước giữ nguyên, tiếp tục chạy như cũ.
+- Thêm bước **đăng nhập lại** (reauth) khi mật khẩu bị đổi trên cloud.
+- Yêu cầu Home Assistant 2026.2 trở lên.
+- **Thêm service `senergy_inverter.export_history`:** lấy lịch sử từng phút với
+  đủ thông số (công suất, điện áp, dòng, tần số, nhiệt độ, SOC/SOH, bộ đếm kWh),
+  tối đa 7 ngày mỗi lần, thành một file CSV dạng số trong thư mục
+  `senergy_export`, kèm file JSON mô tả từng cột để đưa vào công cụ phân tích.
+- **Sửa đăng nhập lại khi token không còn hợp lệ:** máy chủ trả HTTP 404 (không
+  phải 401) nên các bản trước không tự đăng nhập lại. Nay 401 và 404 đều đăng
+  nhập lại một lần rồi thử lại, cho cả dữ liệu realtime lẫn lịch sử.
+- Không đổi sensor: số lượng vẫn 69 (27 tắt mặc định).
+
 ## 0.3.1
 - Sửa luồng tài khoản kỹ thuật viên: đổi endpoint liệt kê khách từ
   `v2/operationAes256/getpage` + `terminaluserinfo` sang `v2/operation/...`.

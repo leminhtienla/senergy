@@ -9,6 +9,7 @@ BASE_URL = (
 )
 
 # Cổng tài khoản kỹ thuật viên (service.cloudinverter.net)
+BASE_V2_URL = "https://www.cloudinverter.net/dist/server/api/CodeIgniter/index.php/v2"
 SERVICE_V2_URL = "https://service.cloudinverter.net/API/CodeIgniter/index.php/v2"
 SERVICE_INVERTER_URL = (
     "https://service.cloudinverter.net/API/CodeIgniter/"
@@ -27,4 +28,16 @@ CONF_DEVICE_NAME = "device_name"
 ACCOUNT_TYPE_MEMBER = "member"
 ACCOUNT_TYPE_TECHNICIAN = "technician"
 
+# Biến tần thêm vào dưới entry tài khoản kỹ thuật viên
+SUBENTRY_TYPE_INVERTER = "inverter"
+
 DEFAULT_SCAN_INTERVAL = 60  # giây
+
+# Service xuất lịch sử
+SERVICE_EXPORT_HISTORY = "export_history"
+ATTR_DEVICE_ID = "device_id"
+ATTR_START_DATE = "start_date"
+ATTR_END_DATE = "end_date"
+ATTR_INCLUDE_DATA = "include_data"
+MAX_HISTORY_DAYS = 7
+EXPORT_DIR = "senergy_export"  # trong thư mục cấu hình HA (không phải www/)

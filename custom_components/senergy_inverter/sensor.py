@@ -34,10 +34,10 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import DeviceInfo
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import CONF_GOODS_ID, DOMAIN
+from .const import DOMAIN
 from .coordinator import SenergyDataUpdateCoordinator
 
 
@@ -252,16 +252,23 @@ SENSOR_TYPES: tuple[SenergySensorDescription, ...] = (
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: ConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Thiết lập sensor entities từ config entry."""
-    coordinator: SenergyDataUpdateCoordinator = hass.data[DOMAIN][entry.entry_id]
-    goods_id = entry.data[CONF_GOODS_ID]
-
-    async_add_entities(
-        SenergyInverterSensor(coordinator, description, goods_id, entry.title)
-        for description in SENSOR_TYPES
-    )
+    coordinators: dict[str | None, SenergyDataUpdateCoordinator] = hass.data[DOMAIN][
+        entry.entry_id
+    ]
+    for subentry_id, coordinator in coordinators.items():
+        name = entry.subentries[subentry_id].title if subentry_id else entry.title
+        async_add_entities(
+            [
+                SenergyInverterSensor(
+                    coordinator, description, coordinator.goods_id, name
+                )
+                for description in SENSOR_TYPES
+            ],
+            config_subentry_id=subentry_id,
+        )
 
 
 class SenergyInverterSensor(CoordinatorEntity[SenergyDataUpdateCoordinator], SensorEntity):

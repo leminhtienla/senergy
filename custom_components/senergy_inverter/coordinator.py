@@ -5,13 +5,30 @@ from datetime import timedelta
 import logging
 from typing import Any
 
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import SenergyApiError, SenergyCloudApi
-from .const import DEFAULT_SCAN_INTERVAL
+from .const import (
+    ACCOUNT_TYPE_TECHNICIAN,
+    CONF_ACCOUNT_TYPE,
+    CONF_GOODS_ID,
+    DEFAULT_SCAN_INTERVAL,
+)
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def is_technician_account(entry: ConfigEntry) -> bool:
+    """Entry chỉ giữ tài khoản kỹ thuật viên (biến tần nằm ở subentry).
+
+    Entry kỹ thuật viên tạo từ 0.3.x có sẵn goods_id nên vẫn là entry 1 biến tần.
+    """
+    return (
+        entry.data.get(CONF_ACCOUNT_TYPE) == ACCOUNT_TYPE_TECHNICIAN
+        and CONF_GOODS_ID not in entry.data
+    )
 
 
 class SenergyDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):

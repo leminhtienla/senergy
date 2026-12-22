@@ -3,18 +3,11 @@
     "step": {
       "user": {
         "title": "Kết nối Senergy Cloud Inverter",
-        "description": "Chọn loại tài khoản và nhập tên đăng nhập + mật khẩu cloudinverter.net. Integration tự sinh tham số 'sign' và tự liệt kê biến tần, không cần bắt gói tin bằng DevTools.",
+        "description": "Chọn loại tài khoản và nhập tên đăng nhập + mật khẩu cloudinverter.net. Integration tự sinh tham số 'sign' và tự liệt kê biến tần, không cần bắt gói tin bằng DevTools. A technician account is saved once; add inverters afterwards with the Add inverter button.",
         "data": {
           "account_type": "Loại tài khoản",
           "member_id": "Tên đăng nhập (MemberID)",
           "password": "Mật khẩu"
-        }
-      },
-      "select_customer": {
-        "title": "Chọn khách hàng (tài khoản kỹ thuật viên)",
-        "description": "Tài khoản kỹ thuật viên: {member_id} (tìm thấy {count} khách hàng). Chọn khách hàng có biến tần bạn muốn theo dõi.",
-        "data": {
-          "customer_member_id": "Khách hàng"
         }
       },
       "select_inverter": {
@@ -32,19 +25,26 @@
           "password": "Mật khẩu",
           "device_name": "Tên thiết bị hiển thị trong HA"
         }
+      },
+      "reconfigure_account": {
+        "title": "Change technician password",
+        "description": "Account: {member_id}. The new password applies to every inverter under this account.",
+        "data": {
+          "password": "Password"
+        }
       }
     },
     "error": {
       "invalid_auth": "Đăng nhập thất bại, kiểm tra lại loại tài khoản / MemberID / mật khẩu",
       "cannot_fetch_data": "Không lấy được dữ liệu realtime từ biến tần đã chọn",
       "cannot_connect": "Không kết nối được tới cloudinverter.net",
-      "no_customers": "Tài khoản kỹ thuật viên này không có khách hàng nào",
       "no_inverters": "Không tìm thấy biến tần nào trong tài khoản đã chọn",
       "unknown": "Lỗi không xác định"
     },
     "abort": {
-      "already_configured": "Biến tần này đã được cấu hình",
-      "reconfigure_successful": "Đã cập nhật cấu hình thành công"
+      "already_configured": "This account or inverter is already configured",
+      "reconfigure_successful": "Đã cập nhật cấu hình thành công",
+      "reauth_successful": "Logged in again successfully"
     }
   },
   "selector": {
@@ -52,6 +52,67 @@
       "options": {
         "member": "Tài khoản thành viên (chủ nhà - www.cloudinverter.net)",
         "technician": "Tài khoản kỹ thuật viên (service.cloudinverter.net)"
+      }
+    }
+  },
+  "services": {
+    "export_history": {
+      "name": "Export history",
+      "description": "Fetches full per-minute history (up to 7 days, may take 1-2 minutes) and merges it into one CSV file with a JSON column description in the senergy_export folder of the Home Assistant configuration.",
+      "fields": {
+        "device_id": {
+          "name": "Inverter",
+          "description": "Senergy inverter to read."
+        },
+        "start_date": {
+          "name": "Start date",
+          "description": "First day. Empty: 6 days before the end date."
+        },
+        "end_date": {
+          "name": "End date",
+          "description": "Last day, inclusive. Empty: today."
+        },
+        "include_data": {
+          "name": "Return data",
+          "description": "Also return the rows in the response (about 1440 per day) for use in scripts."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "inverter": {
+      "entry_type": "Inverter",
+      "initiate_flow": {
+        "user": "Add inverter"
+      },
+      "step": {
+        "user": {
+          "title": "Select customer",
+          "description": "Found {count} customers in the technician account.",
+          "data": {
+            "customer_member_id": "Customer"
+          }
+        },
+        "select_inverter": {
+          "title": "Select inverter",
+          "description": "Customer: {owner_id} ({count} inverters found). Leave the name empty to use the cloud name.",
+          "data": {
+            "goods_id": "Inverter (GoodsID)",
+            "device_name": "Display name in HA (optional)"
+          }
+        }
+      },
+      "error": {
+        "customer_login_failed": "Could not open this customer's data session",
+        "cannot_connect": "Cannot connect to cloudinverter.net",
+        "cannot_fetch_data": "Could not read realtime data from the selected inverter",
+        "no_inverters": "This customer has no inverters"
+      },
+      "abort": {
+        "already_configured": "This inverter is already in Home Assistant",
+        "invalid_auth": "The technician account could not log in. Use Reconfigure to enter the new password.",
+        "cannot_connect": "Cannot connect to cloudinverter.net",
+        "no_customers": "This technician account has no customers"
       }
     }
   }

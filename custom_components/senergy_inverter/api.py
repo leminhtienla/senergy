@@ -5,6 +5,7 @@ Hỗ trợ cả hai loại tài khoản mà không cần bắt 'sign' thủ côn
    - UserLogin_v1 -> lấy JWT token + MemberAutoID
    - GroupList + GroupDetailList -> liệt kê biến tần
    - InverterDetailInfoNewone -> đọc dữ liệu realtime
+   - dayProductionAndConsumptionAreaTime -> lịch sử 1 phút/điểm của 1 ngày
 2. Tài khoản kỹ thuật viên (service.cloudinverter.net):
    - v2/operation/login -> xác thực kỹ thuật viên
    - v2/operation/getpage + terminaluserinfo -> liệt kê khách hàng
@@ -16,13 +17,14 @@ Vẫn giữ tương thích ngược với các entry v0.2.x đã lưu sẵn logi
 """
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 import logging
 from typing import Any
 
 import aiohttp
 
 from .const import (
+    BASE_V2_URL,
     ACCOUNT_TYPE_MEMBER,
     ACCOUNT_TYPE_TECHNICIAN,
     BASE_URL,
@@ -32,6 +34,10 @@ from .const import (
 from .crypto import decrypt_member_password, generate_sign
 
 _LOGGER = logging.getLogger(__name__)
+
+# Endpoint cần token: thiếu token hoặc token hết hạn thì máy chủ trả 404
+# (không phải 401) với nội dung rỗng.
+_AUTH_FAIL_STATUS = (401, 404)
 
 
 class SenergyApiError(Exception):
@@ -90,7 +96,7 @@ class SenergyCloudApi:
             async with self._session.post(
                 url, json=payload, headers=headers
             ) as resp:
-                if resp.status == 401 and auth:
+                if resp.status in _AUTH_FAIL_STATUS and auth:
                     await self.async_login()
                     headers["Authorization"] = self.token or ""
                     async with self._session.post(
@@ -344,3 +350,57 @@ class SenergyCloudApi:
                 override_sign=data_sign or None,
             )
         return data if isinstance(data, dict) else {}
+
+    async def async_get_day_history(
+        self, goods_id: str, day: date
+    ) -> list[dict[str, Any]]:
+        """Lấy các mẫu công suất 1 phút/điểm của 1 ngày.
+
+        Máy chủ chỉ nhận 1 ngày mỗi lần gọi. Ngày không có dữ liệu trả list rỗng.
+        """
+        data = await self._post(
+            "dayProductionAndConsumptionAreaTime",
+            {"GoodsID": goods_id, "date": day.isoformat()},
+        )
+        if not isinstance(data, dict):
+            raise SenergyApiError(
+                f"Phản hồi lịch sử ngày {day.isoformat()} không đúng định dạng"
+            )
+        rows = data.get("Data")
+        if not isinstance(rows, list):
+            return []
+        return [row for row in rows if isinstance(row, dict) and row.get("inTime")]
+
+    async def async_get_history_workbook(
+        self, goods_id: str, start: date, end: date
+    ) -> bytes:
+        """Tải file Excel đủ thông số cho cả khoảng ngày (máy chủ tạo, có thể ~1 phút)."""
+        if not self.token:
+            await self.async_login()
+        technician = self._account_type == ACCOUNT_TYPE_TECHNICIAN
+        params = {
+            "MemberID": (self._customer_member_id if technician else None)
+            or self._member_id,
+            "SDate": start.isoformat(),
+            "EDate": end.isoformat(),
+            "GoodsID": goods_id,
+        }
+        url = f"{SERVICE_V2_URL if technician else BASE_V2_URL}/Excel/hybridStatusExcel_v1"
+        try:
+            async with self._session.get(
+                url,
+                params={**params, "sign": generate_sign(params)},
+                headers={"Authorization": self.token or ""},
+                timeout=aiohttp.ClientTimeout(total=240),
+            ) as resp:
+                # Không đưa err gốc ra ngoài: URL trong đó chứa tên tài khoản
+                if resp.status != 200:
+                    raise SenergyApiError(f"máy chủ trả HTTP {resp.status}")
+                content = await resp.read()
+        except TimeoutError as err:
+            raise SenergyApiError("máy chủ quá lâu không trả lời") from err
+        except aiohttp.ClientError as err:
+            raise SenergyApiError(f"lỗi kết nối {type(err).__name__}") from err
+        if not content.startswith(b"PK"):
+            raise SenergyApiError("phản hồi không phải file Excel")
+        return content

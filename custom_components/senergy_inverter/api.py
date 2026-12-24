@@ -18,6 +18,7 @@ Vẫn giữ tương thích ngược với các entry v0.2.x đã lưu sẵn logi
 from __future__ import annotations
 
 from datetime import date, datetime
+import json
 import logging
 from typing import Any
 
@@ -29,6 +30,7 @@ from .const import (
     ACCOUNT_TYPE_TECHNICIAN,
     BASE_URL,
     SERVICE_INVERTER_URL,
+    SERVICE_IOT_URL,
     SERVICE_V2_URL,
 )
 from .crypto import decrypt_member_password, generate_sign
@@ -404,3 +406,62 @@ class SenergyCloudApi:
         if not content.startswith(b"PK"):
             raise SenergyApiError("phản hồi không phải file Excel")
         return content
+
+    async def _post_setting(
+        self, endpoint: str, goods_id: str, registers: Any = None
+    ) -> Any:
+        """Gọi nhóm lệnh cài đặt từ xa bằng tài khoản kỹ thuật viên."""
+        params: dict[str, Any] = {
+            "Operator": self._member_id,
+            "GoodsID": goods_id,
+            "pageFlage": 1,
+        }
+        if registers is not None:
+            params["ModbusArr"] = json.dumps(registers, separators=(",", ":"))
+        try:
+            return await self._post_raw(f"{SERVICE_IOT_URL}/{endpoint}", params)
+        except TimeoutError as err:
+            raise SenergyApiError("Máy chủ không trả lời lệnh cài đặt") from err
+
+    async def async_get_settings(
+        self, goods_id: str, registers: tuple[str, ...]
+    ) -> dict[str, str]:
+        """Đọc giá trị cài đặt máy chủ đang lưu (không gửi lệnh tới biến tần)."""
+        data = await self._post_setting("getDeviceShadow_v2", goods_id, list(registers))
+        if not isinstance(data, list):
+            raise SenergyApiError("Phản hồi cài đặt không đúng định dạng")
+        return _merge_registers(data)
+
+    async def async_request_settings(
+        self, goods_id: str, registers: tuple[str, ...]
+    ) -> None:
+        """Yêu cầu biến tần gửi lại giá trị cài đặt lên máy chủ."""
+        data = await self._post_setting("readDeviceShadow", goods_id, list(registers))
+        if not isinstance(data, dict) or data.get("status") is not True:
+            raise SenergyApiError("Máy chủ từ chối yêu cầu đọc cài đặt")
+
+    async def async_write_settings(
+        self, goods_id: str, values: dict[str, str]
+    ) -> None:
+        """Gửi lệnh ghi. Máy chủ nhận lệnh chưa có nghĩa biến tần đã áp dụng."""
+        data = await self._post_setting("setDeviceShadow", goods_id, values)
+        if not isinstance(data, dict) or data.get("status") is not True:
+            raise SenergyApiError("Máy chủ từ chối lệnh cài đặt")
+
+    async def async_get_setting_status(
+        self, goods_id: str
+    ) -> tuple[bool, dict[str, str]]:
+        """Trả (đã xong, {thanh ghi: "1" thành công | "2" không thành công})."""
+        data = await self._post_setting("getDeviceShadowStatus_v2", goods_id)
+        if not isinstance(data, dict):
+            raise SenergyApiError("Phản hồi trạng thái cài đặt không đúng định dạng")
+        return data.get("status") is True, _merge_registers(data.get("data"))
+
+
+def _merge_registers(items: Any) -> dict[str, str]:
+    """[{"2100": "0"}, {"214A": "25"}] -> {"2100": "0", "214A": "25"}."""
+    result: dict[str, str] = {}
+    for item in items if isinstance(items, list) else []:
+        if isinstance(item, dict):
+            result.update({str(k): str(v) for k, v in item.items()})
+    return result

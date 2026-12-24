@@ -41,3 +41,31 @@ ATTR_END_DATE = "end_date"
 ATTR_INCLUDE_DATA = "include_data"
 MAX_HISTORY_DAYS = 7
 EXPORT_DIR = "senergy_export"  # trong thư mục cấu hình HA (không phải www/)
+
+# Cài đặt từ xa (chỉ dùng tài khoản kỹ thuật viên)
+SERVICE_IOT_URL = (
+    "https://service.cloudinverter.net/API/CodeIgniter/index.php/Aliyuniotapi/iot"
+)
+SETTINGS_SCAN_INTERVAL = 600  # giây
+SETTING_TIMEOUT = 90  # giây chờ biến tần xác nhận
+SETTING_POLL_INTERVAL = 4  # giây
+
+REG_PROTOCOL = "1A18"  # phiên bản giao thức cài đặt
+REG_WORK_MODE = "2100"
+REG_GRID_CHARGE = "2115"
+REG_OFF_GRID_END_SOC = "211B"
+REG_CAPACITY_MODE = "2124"  # 0: theo SOC, 1: theo điện áp
+REG_ON_GRID_END_SOC = "214A"
+REG_BACKUP_PV_PRIORITY = "219A"
+SETTING_REGISTERS = (
+    REG_PROTOCOL,
+    REG_WORK_MODE,
+    REG_GRID_CHARGE,
+    REG_OFF_GRID_END_SOC,
+    REG_CAPACITY_MODE,
+    REG_ON_GRID_END_SOC,
+    REG_BACKUP_PV_PRIORITY,
+)
+# Trang của hãng nhận mọi số từ 0 đến 65535; ở đây giới hạn lại cho an toàn
+MIN_END_SOC = 10
+MAX_END_SOC = 90

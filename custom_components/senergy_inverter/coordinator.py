@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -16,6 +16,9 @@ from .const import (
     CONF_GOODS_ID,
     DEFAULT_SCAN_INTERVAL,
 )
+
+if TYPE_CHECKING:
+    from .settings import SenergySettingsCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -44,6 +47,8 @@ class SenergyDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.api = api
         self.goods_id = goods_id
         self.data_sign = data_sign or None
+        # Có khi HA đã lưu một tài khoản kỹ thuật viên (xem settings.py)
+        self.settings: SenergySettingsCoordinator | None = None
         super().__init__(
             hass,
             _LOGGER,

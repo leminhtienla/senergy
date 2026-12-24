@@ -115,5 +115,40 @@
         "no_customers": "This technician account has no customers"
       }
     }
+  },
+  "entity": {
+    "select": {
+      "work_mode": {
+        "name": "Chế độ làm việc",
+        "state": {
+          "self_consumption": "Tự dùng",
+          "feed_in_priority": "Ưu tiên bán điện",
+          "time_based": "Sạc/xả theo giờ",
+          "backup": "Dự phòng (Backup)"
+        }
+      },
+      "backup_pv_priority": {
+        "name": "Ưu tiên PV khi dự phòng",
+        "state": {
+          "battery_first": "Sạc pin trước",
+          "load_first": "Cấp tải trước"
+        }
+      }
+    },
+    "number": {
+      "on_grid_end_soc": {
+        "name": "SOC ngưng xả khi hòa lưới"
+      }
+    },
+    "switch": {
+      "grid_charge": {
+        "name": "Sạc pin từ lưới"
+      }
+    },
+    "button": {
+      "reread_settings": {
+        "name": "Đọc lại cài đặt"
+      }
+    }
   }
 }

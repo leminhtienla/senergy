@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.0
+- **Cài đặt biến tần từ Home Assistant** (cần có một tài khoản kỹ thuật viên đã
+  thêm vào integration; dùng được cả cho biến tần thêm bằng tài khoản thành viên):
+  - Chế độ làm việc: Tự dùng, Ưu tiên bán điện, Dự phòng (Backup).
+  - SOC ngưng xả khi hòa lưới (%), giới hạn đến 90 % và không thấp hơn mức SOC
+    kết thúc xả đang đặt trên biến tần.
+  - Ưu tiên PV khi dự phòng, Sạc pin từ lưới, nút Đọc lại cài đặt.
+- Năm entity này **mặc định tắt**; bật ở trang thiết bị cho từng biến tần. Khi
+  chưa bật, integration không gọi lệnh cài đặt nào.
+- Mỗi lần đổi đều chờ biến tần xác nhận (thường 15–20 giây) rồi đọc lại; không
+  khớp thì báo lỗi. Giá trị không đổi thì không ghi.
+- Không đổi sensor: số lượng vẫn 69 (27 tắt mặc định).
+
 ## 0.4.0
 - **Tài khoản kỹ thuật viên chỉ nhập một lần:** entry nay chỉ giữ tài khoản;
   thêm từng biến tần bất kỳ lúc nào bằng nút **Thêm biến tần** (config subentry),

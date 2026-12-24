@@ -27,6 +27,22 @@ tỷ lệ tự dùng, phiên bản firmware...
 
 > Tài khoản thành viên có nhiều biến tần: bấm **Add integration** thêm lần nữa cho từng biến tần.
 
+## Cài đặt biến tần từ Home Assistant (từ v0.5.0)
+
+Cần có một tài khoản kỹ thuật viên đã thêm vào integration. Mỗi biến tần có thêm
+5 entity, **mặc định tắt**: mở trang thiết bị → bật từng entity cần dùng.
+
+| Entity | Ghi chú |
+|---|---|
+| Chế độ làm việc | Tự dùng, Ưu tiên bán điện, Dự phòng (Backup) |
+| SOC ngưng xả khi hòa lưới | %, tối đa 90, không thấp hơn SOC kết thúc xả đang đặt |
+| Ưu tiên PV khi dự phòng | Sạc pin trước hoặc cấp tải trước |
+| Sạc pin từ lưới | Bật/tắt |
+| Đọc lại cài đặt | Bấm sau khi đổi trên màn hình biến tần hoặc app |
+
+Mỗi lần đổi mất khoảng 15–20 giây vì phải chờ biến tần xác nhận. Đây là lệnh thật
+tới biến tần: chỉ dùng với thiết bị mình quản lý, và tránh automation đổi liên tục.
+
 ## Xuất lịch sử 7 ngày (từ v0.4.0)
 
 Vào **Developer Tools → Actions**, chọn **Senergy Cloud Inverter: Xuất lịch sử**,

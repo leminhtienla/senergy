@@ -27,10 +27,17 @@ from .const import (
 )
 from .coordinator import SenergyDataUpdateCoordinator, is_technician_account
 from .services import async_setup_services
+from .settings import SenergySettingsCoordinator, get_settings_api
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS: list[Platform] = [Platform.SENSOR]
+PLATFORMS: list[Platform] = [
+    Platform.BUTTON,
+    Platform.NUMBER,
+    Platform.SELECT,
+    Platform.SENSOR,
+    Platform.SWITCH,
+]
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -51,6 +58,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry.async_on_unload(entry.add_update_listener(_async_reload))
     else:
         coordinators = {None: await _async_setup_single(hass, entry)}
+
+    if settings_api := get_settings_api(hass, entry):
+        for coordinator in coordinators.values():
+            coordinator.settings = SenergySettingsCoordinator(
+                hass, entry, settings_api, coordinator.goods_id
+            )
 
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinators
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
